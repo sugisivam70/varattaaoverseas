@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Product Admin Dashboard</title>
+    <style>
+      :root {
+        --accent: #f77b00;
+        --muted: #666;
+        --bg: #fbf7f3;
+        --card: #fff;
+        --radius: 12px;
+        font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #fff 0%, #fcf8f5 100%);
+        color: #222;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      header h1 {
+        font-size: 1.25rem;
+        margin: 0;
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+      }
+      .controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        box-shadow: 0 6px 18px rgba(247, 123, 0, 0.12);
+      }
+      .btn.secondary {
+        background: #fff;
+        color: var(--accent);
+        border: 1px solid rgba(247, 123, 0, 0.14);
+        box-shadow: none;
+        font-weight: 600;
+      }
+      .btn.warn {
+        background: #ff5a5a;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      /* Form card */
+      .card {
+        background: var(--card);
+        padding: 16px;
+        border-radius: var(--radius);
+        box-shadow: 0 6px 20px rgba(16, 16, 16, 0.04);
+      }
+      .card h2 {
+        margin: 0 0 12px 0;
+        font-size: 1rem;
+      }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+        color: var(--muted);
+      }
+      input[type="text"],
+      input[type="number"],
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #e6e4e2;
+        background: #fff;
+        box-sizing: border-box;
+        font-size: 0.95rem;
+        outline: none;
+      }
+      textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+      .form-row {
+        margin-bottom: 12px;
+      }
+
+      .img-drop {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .img-preview {
+        width: 92px;
+        height: 92px;
+        border-radius: 10px;
+        background: #f3f2f2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border: 1px dashed #eee;
+      }
+      .img-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .note {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      /* Catalog */
+      .catalog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 14px;
+      }
+      .product-card {
+        background: var(--card);
+        border-radius: 10px;
+        padding: 10px;
+        box-shadow: 0 6px 20px rgba(16, 16, 16, 0.03);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 240px;
+      }
+      .product-card .img {
+        height: 130px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #faf8f6;
+      }
+      .product-card .img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .product-card h3 {
+        margin: 0;
+        font-size: 1rem;
+        color: #272727;
+      }
+      .product-card p.specs {
+        margin: 6px 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        flex: 1;
+        overflow: auto;
+      }
+      .product-card .price {
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .product-card .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .small {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      /* responsive */
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
+      }
+
+      /* subtle utilities */
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      .file-label {
+        display: inline-block;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid #eee;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+      .center {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .flex {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+    </style>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>
+          🧾 Product Admin
+          <small class="muted">— add & manage product cards</small>
+        </h1>
+
+        <div class="controls">
+          <button id="exportBtn" class="btn secondary">Export JSON</button>
+          <label class="file-label">
+            Import JSON
+            <input
+              id="importJson"
+              type="file"
+              accept=".json,application/json"
+            />
+          </label>
+          <button id="clearAll" class="btn warn">Clear All</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <!-- Left: Form -->
+        <section class="card" aria-label="Add product">
+          <h2 id="formTitle">Add product</h2>
+
+          <div class="form-row">
+            <label for="title">Title</label>
+            <input
+              id="title"
+              type="text"
+              placeholder="e.g. Heavy Duty Softy Ice Cream Machine"
+            />
+          </div>
+
+          <div class="form-row">
+            <label for="price">Price (₹)</label>
+            <input id="price" type="number" min="0" placeholder="e.g. 49999" />
+          </div>
+
+          <div class="form-row">
+            <label for="specs">Product specifications (one per line)</label>
+            <textarea
+              id="specs"
+              placeholder="Volt: 220V
+Capacity: 30L
+Output: 300 cones/hour"
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <label>Image</label>
+            <div class="img-drop">
+              <div class="img-preview" id="imgPreview">No image</div>
+              <div style="flex: 1">
+                <div class="small note">
+                  Upload an image (JPG/PNG). The file is converted to a data URL
+                  and stored locally.
+                </div>
+                <label class="file-label" id="chooseFile"
+                  >Choose image
+                  <input id="imageFile" type="file" accept="image/*" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 14px">
+            <button id="saveBtn" class="btn">Save product</button>
+            <button id="resetBtn" class="btn secondary">Reset</button>
+          </div>
+
+          <div style="margin-top: 12px">
+            <div id="formMsg" class="muted"></div>
+          </div>
+        </section>
+
+        <!-- Right: Catalog -->
+        <section>
+          <div class="card catalog-header">
+            <div>
+              <strong>Product Catalog</strong>
+              <div class="small muted">
+                Products added by client appear below
+              </div>
+            </div>
+            <div class="flex">
+              <input
+                id="search"
+                type="text"
+                placeholder="Search title or specs..."
+                style="
+                  padding: 8px 10px;
+                  border-radius: 8px;
+                  border: 1px solid #eee;
+                "
+              />
+            </div>
+          </div>
+
+          <div id="grid" class="grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      /*
+  Product Admin Dashboard (client-side)
+  - products stored in localStorage under key "productCatalog_v1"
+  - images are stored as data URLs (base64). Good for small catalogs.
+*/
+
+      const LS_KEY = "productCatalog_v1";
+
+      let products = []; // array of product objects
+      let editingId = null; // if editing, id of product being edited
+
+      // elements
+      const titleEl = document.getElementById("title");
+      const priceEl = document.getElementById("price");
+      const specsEl = document.getElementById("specs");
+      const imageFileEl = document.getElementById("imageFile");
+      const imgPreview = document.getElementById("imgPreview");
+      const saveBtn = document.getElementById("saveBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const gridEl = document.getElementById("grid");
+      const formMsg = document.getElementById("formMsg");
+      const formTitle = document.getElementById("formTitle");
+      const searchEl = document.getElementById("search");
+      const exportBtn = document.getElementById("exportBtn");
+      const importJson = document.getElementById("importJson");
+      const clearAllBtn = document.getElementById("clearAll");
+
+      let currentImageData = null; // data URL
+
+      // load initial
+      loadFromStorage();
+      renderGrid();
+
+      // ---------- helpers ----------
+      function uid(prefix = "p") {
+        return (
+          prefix +
+          Date.now().toString(36) +
+          Math.random().toString(36).slice(2, 8)
+        );
+      }
+
+      function showMessage(msg, timeout = 2500) {
+        formMsg.textContent = msg;
+        setTimeout(() => {
+          if (formMsg.textContent === msg) formMsg.textContent = "";
+        }, timeout);
+      }
+
+      // read selected image as dataURL
+      imageFileEl.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          alert("Please upload an image file.");
+          imageFileEl.value = "";
+          return;
+        }
+        const dataUrl = await readFileAsDataURL(file);
+        currentImageData = dataUrl;
+        showPreview(dataUrl);
+      });
+
+      function readFileAsDataURL(file) {
+        return new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.onerror = () => rej(new Error("Could not read file"));
+          fr.readAsDataURL(file);
+        });
+      }
+
+      function showPreview(dataUrl) {
+        imgPreview.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = dataUrl;
+        imgPreview.appendChild(img);
+      }
+
+      // ---------- add / edit product ----------
+      saveBtn.addEventListener("click", () => {
+        const title = titleEl.value.trim();
+        const price = Number(priceEl.value) || 0;
+        const specs = specsEl.value.trim();
+
+        if (!title) {
+          showMessage("Please enter a product title");
+          return;
+        }
+        if (price <= 0) {
+          showMessage("Please enter a valid price");
+          return;
+        }
+        if (!specs) {
+          showMessage("Please add product specifications");
+          return;
+        }
+        if (!currentImageData && !editingId) {
+          showMessage("Please select an image");
+          return;
+        }
+
+        if (editingId) {
+          // update
+          const idx = products.findIndex((p) => p.id === editingId);
+          if (idx === -1) {
+            showMessage("Edit error");
+            resetForm();
+            return;
+          }
+          products[idx].title = title;
+          products[idx].price = price;
+          products[idx].specs = specs;
+          if (currentImageData) products[idx].image = currentImageData;
+          products[idx].updatedAt = Date.now();
+          showMessage("Product updated");
+        } else {
+          // add new
+          const product = {
+            id: uid(),
+            title,
+            price,
+            specs,
+            image: currentImageData || null,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          };
+          products.unshift(product); // newest on top
+          showMessage("Product added");
+        }
+
+        saveToStorage();
+        renderGrid();
+        resetForm();
+      });
+
+      // clear inputs
+      resetBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        resetForm();
+      });
+
+      function resetForm() {
+        editingId = null;
+        formTitle.textContent = "Add product";
+        titleEl.value = "";
+        priceEl.value = "";
+        specsEl.value = "";
+        imageFileEl.value = "";
+        currentImageData = null;
+        imgPreview.innerHTML = "No image";
+      }
+
+      // ---------- storage ----------
+      function saveToStorage() {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(products));
+        } catch (e) {
+          console.error("Saving failed", e);
+        }
+      }
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          products = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          console.error("Load failed", e);
+          products = [];
+        }
+      }
+
+      // ---------- render ----------
+      function renderGrid(filter = "") {
+        gridEl.innerHTML = "";
+        const q = (filter || "").toLowerCase().trim();
+        const list = q
+          ? products.filter((p) =>
+              (p.title + " " + p.specs).toLowerCase().includes(q)
+            )
+          : products;
+        if (list.length === 0) {
+          gridEl.innerHTML =
+            '<div class="muted">No products yet. Add one from the left form.</div>';
+          return;
+        }
+        list.forEach((p) => {
+          const card = document.createElement("article");
+          card.className = "product-card";
+
+          const imgWrap = document.createElement("div");
+          imgWrap.className = "img";
+          const img = document.createElement("img");
+          img.src = p.image || "";
+          img.alt = p.title || "product";
+          imgWrap.appendChild(img);
+
+          const title = document.createElement("h3");
+          title.textContent = p.title;
+
+          const specs = document.createElement("p");
+          specs.className = "specs";
+          // keep line breaks
+          specs.innerHTML = escapeHtml(p.specs).replace(/\n/g, "<br>");
+
+          const price = document.createElement("div");
+          price.className = "price";
+          price.textContent = "₹" + numberWithCommas(p.price);
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn secondary";
+          editBtn.textContent = "Edit";
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn warn";
+          delBtn.textContent = "Delete";
+
+          editBtn.addEventListener("click", () => openEdit(p.id));
+          delBtn.addEventListener("click", () => removeProduct(p.id));
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          card.appendChild(imgWrap);
+          card.appendChild(title);
+          card.appendChild(specs);
+          card.appendChild(price);
+          card.appendChild(actions);
+
+          gridEl.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(
+          /[&<>"']/g,
+          (tag) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[tag])
+        );
+      }
+      function numberWithCommas(x) {
+        return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+
+      // ---------- edit / delete ----------
+      function openEdit(id) {
+        const p = products.find((x) => x.id === id);
+        if (!p) return;
+        editingId = id;
+        formTitle.textContent = "Edit product";
+        titleEl.value = p.title;
+        priceEl.value = p.price;
+        specsEl.value = p.specs;
+        currentImageData = p.image || null;
+        if (currentImageData) showPreview(currentImageData);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function removeProduct(id) {
+        if (!confirm("Delete this product? This action cannot be undone."))
+          return;
+        products = products.filter((p) => p.id !== id);
+        saveToStorage();
+        renderGrid();
+        showMessage("Product deleted");
+      }
+
+      // ---------- export / import ----------
+      exportBtn.addEventListener("click", () => {
+        const data = JSON.stringify(products, null, 2);
+        const blob = new Blob([data], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "products-export.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      importJson.addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          try {
+            const arr = JSON.parse(fr.result);
+            if (!Array.isArray(arr)) throw new Error("Invalid file");
+            // basic validation and merge (prepend imported items)
+            const imported = arr.map((it) => ({
+              id: it.id || uid(),
+              title: it.title || "Untitled",
+              price: Number(it.price || 0),
+              specs: it.specs || "",
+              image: it.image || null,
+              createdAt: it.createdAt || Date.now(),
+            }));
+            products = imported.concat(products);
+            saveToStorage();
+            renderGrid();
+            showMessage("Imported " + imported.length + " products");
+          } catch (err) {
+            alert("Failed to import JSON: " + err.message);
+          }
+        };
+        fr.readAsText(f);
+        e.target.value = "";
+      });
+
+      clearAllBtn.addEventListener("click", () => {
+        if (!confirm("Clear ALL products from local storage?")) return;
+        products = [];
+        saveToStorage();
+        renderGrid();
+        showMessage("All cleared");
+      });
+
+      // search
+      searchEl.addEventListener("input", () => renderGrid(searchEl.value));
+
+      // utils: initial preview if first product has image (optional)
+      (function initPreviewIfEmpty() {
+        if (!products.length) return;
+        renderGrid();
+      })();
+
+      // end of script
+    </script>
+
+    <script>
+      const isAdmin = sessionStorage.getItem("isAdmin");
+      const expires = Number(sessionStorage.getItem("isAdminExpires") || 0);
+      if (isAdmin !== "1" || Date.now() > expires) {
+        window.location.href = "/admin.html";
+      }
+    </script>
+    <script src="admin.js"></script>
+    <script defer src="js/admin-login.js"></script>
+  </body>
+</html>
