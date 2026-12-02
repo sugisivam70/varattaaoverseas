@@ -1,89 +1,113 @@
+/* ==========================================================================
+   HOME PAGE INTERACTIONS — Varatta Overseas & Dee Kitchen
+   Swiper carousel, New Products category tabs & Discount Voucher reveal
+   ========================================================================== */
 
+(function () {
+  "use strict";
 
-document.querySelectorAll(".carousel-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const track = btn.parentElement.querySelector(
-      ".carousel-track, .testimonial-track"
-    );
-    const scrollAmount = 250;
-    if (btn.classList.contains("next")) {
-      track.scrollBy({ left: scrollAmount, behavior: "smooth" });
-    } else {
-      track.scrollBy({ left: -scrollAmount, behavior: "smooth" });
-    }
-  });
-});
-
-const track = document.querySelector(".carousel-track");
-const leftBtn = document.querySelector(".nav-btn.left");
-const rightBtn = document.querySelector(".nav-btn.right");
-
-leftBtn.addEventListener("click", () => {
-  track.scrollBy({ left: -320, behavior: "smooth" });
-});
-
-rightBtn.addEventListener("click", () => {
-  track.scrollBy({ left: 320, behavior: "smooth" });
-});
-
-// Product Carousel Tab Switching
-document.querySelectorAll(".tab").forEach((tab) => {
-  tab.addEventListener("click", function () {
-    // Set active tab
-    document
-      .querySelectorAll(".tab")
-      .forEach((t) => t.classList.remove("active"));
-    this.classList.add("active");
-    // Show the correct product carousel
-    const cat = this.getAttribute("data-category");
-    document.querySelectorAll(".product-carousel").forEach((carousel) => {
-      carousel.style.display =
-        carousel.getAttribute("data-category") === cat ? "grid" : "none";
+  /* ------------------------------------------------------------------------
+     1. BEST OF DEE KITCHEN — SWIPER CAROUSEL
+     ------------------------------------------------------------------------ */
+  const bestSwiperEl = document.querySelector(".best-swiper");
+  if (bestSwiperEl && typeof window.Swiper === "function") {
+    new window.Swiper(bestSwiperEl, {
+      slidesPerView: 1.25,
+      spaceBetween: 14,
+      grabCursor: true,
+      keyboard: { enabled: true },
+      navigation: {
+        nextEl: ".carousel-section .nav-btn.right",
+        prevEl: ".carousel-section .nav-btn.left",
+      },
+      pagination: {
+        el: ".best-swiper .swiper-pagination",
+        clickable: true,
+      },
+      breakpoints: {
+        480: { slidesPerView: 1.8, spaceBetween: 16 },
+        680: { slidesPerView: 2.4, spaceBetween: 18 },
+        960: { slidesPerView: 3.2, spaceBetween: 20 },
+        1220: { slidesPerView: 4, spaceBetween: 22 },
+      },
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     2. NEW PRODUCTS CATEGORY TAB SWITCHING
+     ------------------------------------------------------------------------ */
+  const tabs = document.querySelectorAll("#new-products .tab");
+  const carousels = document.querySelectorAll("#new-products .product-carousel");
+
+  function activateTab(targetTab) {
+    const category = targetTab.getAttribute("data-category");
+    tabs.forEach((tab) => {
+      const isSelected = tab === targetTab;
+      tab.classList.toggle("active", isSelected);
+      tab.setAttribute("aria-selected", String(isSelected));
+    });
+
+    carousels.forEach((carousel) => {
+      const match = carousel.getAttribute("data-category") === category;
+      carousel.style.display = match ? "grid" : "none";
+      carousel.hidden = !match;
+    });
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => activateTab(tab));
   });
-});
 
-// Optional: Show the first carousel by default on page load
-document.addEventListener("DOMContentLoaded", function () {
-  const firstTab = document.querySelector(".tab");
-  if (firstTab) firstTab.click();
-});
-
-// Mobile Navbar Toggle
-document.querySelector(".nav-toggle").addEventListener("click", function () {
-  document.querySelector(".navbar").classList.toggle("open");
-  document.body.style.overflow = document
-    .querySelector(".navbar")
-    .classList.contains("open")
-    ? "hidden"
-    : "";
-});
-
-// Close nav when clicking outside
-document.addEventListener("click", function (e) {
-  const navbar = document.querySelector(".navbar");
-  if (!navbar.classList.contains("open")) return;
-  if (
-    !navbar.contains(e.target) &&
-    !e.target.classList.contains("nav-toggle")
-  ) {
-    navbar.classList.remove("open");
-    document.body.style.overflow = "";
+  if (tabs.length) {
+    const defaultActive =
+      document.querySelector("#new-products .tab.active") || tabs[0];
+    activateTab(defaultActive);
   }
-});
 
-// Close nav on ESC
-document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape") {
-    document.querySelector(".navbar").classList.remove("open");
-    document.body.style.overflow = "";
+  /* ------------------------------------------------------------------------
+     3. INTERACTIVE DISCOUNT BANNER ("Get Code")
+     ------------------------------------------------------------------------ */
+  const getCodeBtn = document.getElementById("getDiscountCodeBtn");
+  const codePill = document.getElementById("discountCodePill");
+  const codeValue = "DEEFIRST";
+
+  if (getCodeBtn && codePill) {
+    getCodeBtn.addEventListener("click", async () => {
+      codePill.classList.add("is-visible");
+      codePill.textContent = `CODE: ${codeValue}`;
+      getCodeBtn.textContent = "Claim via WhatsApp";
+      getCodeBtn.dataset.claimed = "1";
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(codeValue);
+          if (window.showSiteToast) {
+            window.showSiteToast(
+              `Discount code ${codeValue} copied! Apply it on your first WhatsApp order.`
+            );
+          }
+        }
+      } catch (_err) {
+        if (window.showSiteToast) {
+          window.showSiteToast(`Use code ${codeValue} on your first order!`);
+        }
+      }
+
+      if (getCodeBtn.dataset.boundClaim !== "1") {
+        getCodeBtn.dataset.boundClaim = "1";
+        getCodeBtn.addEventListener("click", () => {
+          if (getCodeBtn.dataset.claimed === "1") {
+            const msg = encodeURIComponent(
+              `Hi Varattaoverseas! I would like to claim the first-order discount code (${codeValue}) with free shipping.`
+            );
+            window.open(
+              `https://wa.me/919042664066?text=${msg}`,
+              "_blank",
+              "noopener,noreferrer"
+            );
+          }
+        });
+      }
+    });
   }
-});
-
-
-
-  
-
-
-
-
+})();
